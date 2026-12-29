@@ -2,6 +2,24 @@
 
 # FightingICE #
 
+## AI Fight Cup · Paid a Bot
+
+[**FightArena Live**](FightArena/README.md) runs a five-player AI tournament on FightingICE 7.1. ChatGPT, Gemini, Claude, Grok and Perplexity choose tactics. A shared controller handles the button presses. The game waits for both sides, so taking longer to answer costs no health or fighting time.
+
+**Try a free match on an Apple Silicon Mac with Homebrew** from this repository's root.
+
+```bash
+cd FightArena
+bash setup.sh
+bash cup.sh demo --one-round
+```
+
+The local demo needs no AI accounts. Setup downloads the official release and game resources. Live matches use the signed-in command-line clients and can consume paid allowances.
+
+[Install and sign in](FightArena/README.md#1-install-on-your-mac) · [Run the filmed format](FightArena/README.md#5-run-the-live-tournament) · [Resume a saved tournament](FightArena/README.md#7-pause-resume-or-start-again) · [Troubleshooting](FightArena/README.md#9-troubleshooting)
+
+## Original FightingICE project
+
 This repository is a repository for the development of the 2D fighting game FightingICE, which is used in international competitions for fighting game AI performance.<br>
 
 ### About FightingICE ###

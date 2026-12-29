@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FightArena • Live scoreboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#070e20;color:#f5f8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center}
+main{width:min(94vw,1220px);padding:clamp(14px,3vw,42px);border:1px solid #293d5d;border-radius:20px;background:linear-gradient(130deg,#142443,#091225 65%);font-size:clamp(12px,1.3vw,20px)}
+header,footer,.title,.health{display:flex;align-items:center;justify-content:space-between;gap:.8em;flex-wrap:wrap}
+header,footer,.label,.tag{font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+header{color:#74e9ff;border-bottom:1px solid #34486c;padding-bottom:1.2em}strong{color:#ffd05c}#status{border:1px solid #576d90;border-radius:9px;padding:.45em .95em;color:white}
+.title{padding:1.5em 0;justify-content:center;gap:1.4em;font-size:1.14em}.title span{font-size:1.9em;font-weight:840;letter-spacing:-.03em}.title strong{font-size:1.1em}
+.match{display:grid;grid-template-columns:1fr 22% 1fr;gap:1em;align-items:center}
+.player{background:#12243f;border:1px solid #304668;border-top:5px solid var(--accent);border-radius:11px;padding:1.25em;min-width:0}
+.label,.tag{color:var(--accent);font-size:.87em}.name{font-size:clamp(18px,3.8vw,54px);font-weight:820;margin:.23em 0 .45em;letter-spacing:-.04em;overflow-wrap:anywhere}
+.health{font-size:.95em;font-weight:700;color:#c3d6ed}.bar{height:.62em;background:#081428;border-radius:6px;overflow:hidden;margin-top:.7em}
+.bar i{background:var(--accent);display:block;height:100%}.scores{text-align:center}.tag{color:#b4c7e1}.score{font-variant-numeric:tabular-nums;font-weight:800;font-size:2.55em;line-height:1.28}.score:first-of-type{color:#ffd05c}
+#fights{color:#ffd05c;margin-bottom:.3em}footer{margin-top:1.9em;padding-top:1.3em;border-top:1px solid #34486c;color:#aabedc;justify-content:center;font-size:.92em;line-height:1.6;text-align:center}#headline{color:#fff}
+#overlay,#tally{display:none}
+body.overlay{min-height:0;background:transparent;display:block}body.overlay main{display:none}body.overlay :is(#overlay,#tally){display:flex;position:fixed;top:0;width:39%;height:8.1vh;align-items:center;justify-content:center;flex-direction:column;background:#08162b;color:white;font-size:2.08vw;font-weight:800;letter-spacing:.02em;line-height:1.2;white-space:nowrap}
+#overlay{right:0;border-left:.38vw solid #ffcc4a}
+#tally{left:0;border-right:.38vw solid #64e7e2}
+#overlay strong,#tally strong{font-size:.77em;letter-spacing:.08em;text-transform:uppercase}
+#tally strong{color:#64e7e2}
+@media(max-width:600px){.match{gap:.4em}.title{gap:.6em}.title span{font-size:1.45em}.score{font-size:1.8em}.player{padding:.75em}.health{font-size:.85em}.label,.tag{letter-spacing:.06em}.title strong{width:100%;text-align:center}}
+</style></head>
+<body><main><header><span>PAID A BOT &nbsp; / &nbsp; <strong>AI FIGHT CUP</strong></span><span id="status">Ready</span></header>
+<div class="title"><strong id="stage">Waiting for the first round</strong><span id="fight"></span><span id="round"></span></div>
+<div class="match">
+<div class="player" style="--accent:#65e8d1"><div class="label" id="char0">P1</div><div id="name0" class="name">Left</div><div style="font-size:1.04em;color:var(--accent);font-weight:bold;margin-bottom:1em" id="model0"></div><div class="health" id="hp0">400 HP</div><div class="bar"><i id="bar0"></i></div></div>
+<div class="scores"><div class="tag">Fights</div><div class="score" id="fights">0 – 0</div><div class="tag">Rounds</div><div class="score" id="rounds">0 – 0</div></div>
+<div class="player" style="--accent:#c5abff"><div class="label" id="char1">P2</div><div id="name1" class="name">Right</div><div style="font-size:1.04em;color:var(--accent);font-weight:bold;margin-bottom:1em" id="model1"></div><div class="health" id="hp1">400 HP</div><div class="bar"><i id="bar1"></i></div></div>
+</div><footer><span id="headline">One round  /  KO or most HP at the bell</span></footer></main>
+<div id="overlay"><strong id="stageTag"></strong><span id="roundTag"></span></div>
+<div id="tally"><strong id="playerTag"></strong><span id="scoreTag"></span></div>
+<script>
+const $=id=>document.getElementById(id);
+if(location.hash==="#overlay"||new URLSearchParams(location.search).has("overlay"))document.body.classList.add("overlay");
+window.paint=function(s){
+ if(!s)return;
+ const single=s.series===false;
+ const head=single?("Match "+s.match+" / 4 · "+s.stage):s.stage+"  /  F"+s.fight+"  /  R"+s.round+(s.attempt>1?"  /  retry "+(s.attempt-1):"");
+ document.title=head+" • FightArena";
+ $("stageTag").textContent=s.stage+(s.attempt>1?"  ·  Retry "+(s.attempt-1):"");
+ $("roundTag").textContent=single?("Match "+s.match+" of 4"):"Fight "+s.fight+"  /  Round "+s.round;
+ $("playerTag").textContent=s.names.join("  vs  ");
+ $("scoreTag").textContent=single?("KO or most HP  /  "+s.limit+"s max"):"Fights "+s.fights.join("–")+"  /  Rounds "+s.rounds.join("–");
+ $("stage").textContent=s.stage+(s.attempt>1?" · Retry "+(s.attempt-1):"");
+ $("fight").textContent=single?("Match "+s.match+" of 4"):"Fight "+s.fight;
+ $("round").textContent=single?"":"Round "+s.round;
+ $("status").textContent=(s.mode==="demo"&&s.status!=="DEMO"?"Demo · ":"")+s.status;
+ let tags=document.querySelectorAll(".scores .tag");
+ tags[0].textContent=single?"Limit":"Fights";
+ tags[1].textContent=single?"":"Rounds";
+ $("fights").textContent=single?s.limit+"s":s.fights.join(" – ");
+ $("rounds").textContent=single?"VS":s.rounds.join(" – ");
+ for(let i=0;i<2;i++){
+  $("char"+i).textContent="P"+(i+1)+"  /  "+s.characters[i];
+  $("name"+i).textContent=s.names[i];
+  $("model"+i).textContent=s.labels?.[i]||"";
+  $("hp"+i).textContent=s.hp?s.hp[i]+" HP":"Round unfinished";
+  $("bar"+i).style.width=(s.hp?s.hp[i]*.25:0)+"%";
+ }
+ $("headline").textContent=s.headline||("KO or most HP at "+s.limit+" seconds"+(single?"":"  •  First to two wins"));
+};
+function poll(){
+ let sc=document.createElement("script");sc.src="score.js?t="+Date.now();
+ sc.onload=sc.onerror=()=>{sc.remove();setTimeout(poll,450)};
+ document.head.appendChild(sc);
+}
+if(!location.pathname.endsWith("Scoreboard-template.html"))poll();
+</script></body></html>
